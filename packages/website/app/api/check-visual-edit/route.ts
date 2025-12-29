@@ -1,5 +1,7 @@
 const IS_HEALTHY = true;
 
+import { isUsingMocks } from "../../../lib/env";
+
 const getCorsHeaders = () => {
   return {
     "Access-Control-Allow-Origin": "*",
@@ -16,7 +18,7 @@ export const OPTIONS = () => {
 export const GET = () => {
   const corsHeaders = getCorsHeaders();
   return Response.json(
-    { healthy: IS_HEALTHY },
+    { healthy: IS_HEALTHY, mockMode: isUsingMocks() },
     { headers: { ...corsHeaders, "Content-Type": "application/json" } },
   );
 };
