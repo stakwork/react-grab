@@ -1,5 +1,6 @@
 import { generateText } from "ai";
 import type { ModelMessage } from "ai";
+import { getVisualEditConfig } from "../../../lib/env";
 
 interface ConversationMessage {
   role: "user" | "assistant";
@@ -154,6 +155,32 @@ export const POST = async (request: Request) => {
   }));
 
   try {
+    const config = getVisualEditConfig();
+
+    if (config.useMocks) {
+      const mockResponse = await fetch(config.mockUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ messages }),
+      });
+
+      if (!mockResponse.ok) {
+        throw new Error(`Mock endpoint returned ${mockResponse.status}`);
+      }
+
+      const generatedCode = await mockResponse.text();
+
+      return new Response(generatedCode, {
+        status: 200,
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "text/javascript",
+        },
+      });
+    }
+
     let generatedCode: string;
 
     console.log("shouldUsePrimaryModel", shouldUsePrimaryModel);
