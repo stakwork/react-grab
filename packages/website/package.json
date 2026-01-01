@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:mock": "USE_MOCKS=true next dev",
     "build": "pnpm --filter react-grab build && next build",
     "start": "next start",
     "lint": "eslint"
