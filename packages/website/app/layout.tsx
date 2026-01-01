@@ -56,6 +56,11 @@ const RootLayout = ({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.USE_MOCKS = ${process.env.USE_MOCKS === "true"};`,
+          }}
+        />
         <NuqsAdapter>{children}</NuqsAdapter>
         <Analytics />
       </body>

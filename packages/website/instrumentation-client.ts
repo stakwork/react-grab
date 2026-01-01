@@ -4,6 +4,7 @@ import { init } from "react-grab/core";
 declare global {
   interface Window {
     __REACT_GRAB__?: ReturnType<typeof init>;
+    USE_MOCKS?: boolean;
   }
 }
 
@@ -16,6 +17,12 @@ const isUserInAbusiveRegion = (): boolean => {
   } catch {
     return false;
   }
+};
+
+const getVisualEditEndpoint = () => {
+  const useMocks = typeof window !== "undefined" && 
+    (window as Window & { USE_MOCKS?: boolean }).USE_MOCKS;
+  return useMocks ? "/api/mock/visual-edit" : "/api/visual-edit";
 };
 
 if (typeof window !== "undefined" && !window.__REACT_GRAB__) {
@@ -31,7 +38,7 @@ if (typeof window !== "undefined" && !window.__REACT_GRAB__) {
   // HACK: Temporarily disable visual edit for abusive regions
   if (!isUserInAbusiveRegion()) {
     const { provider, getOptions, onStart, onComplete, onUndo } =
-      createVisualEditAgentProvider({ apiEndpoint: "/api/visual-edit" });
+      createVisualEditAgentProvider({ apiEndpoint: getVisualEditEndpoint() });
 
     api.setAgent({
       provider,
