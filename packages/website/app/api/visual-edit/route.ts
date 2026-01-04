@@ -1,5 +1,6 @@
 import { generateText } from "ai";
 import type { ModelMessage } from "ai";
+import { isMockMode, getServiceUrl } from "@/lib/env";
 
 interface ConversationMessage {
   role: "user" | "assistant";
@@ -156,21 +157,29 @@ export const POST = async (request: Request) => {
   try {
     let generatedCode: string;
 
-    console.log("shouldUsePrimaryModel", shouldUsePrimaryModel);
-    // if (shouldUsePrimaryModel) {
-    const result = await generateText({
-      model: "cerebras/glm-4.6",
-      system: SYSTEM_PROMPT,
-      messages,
-    });
-    // eslint-disable-next-line prefer-const
-    generatedCode = result.text;
-    // } else {
-    //   generatedCode = await generateTextWithOpenCodeZen(
-    //     SYSTEM_PROMPT,
-    //     messages,
-    //   );
-    // }
+    if (isMockMode()) {
+      const mockUrl = getServiceUrl("cerebras");
+      const mockResponse = await fetch(mockUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: rawMessages }),
+      });
+
+      if (!mockResponse.ok) {
+        const errorText = await mockResponse.text();
+        throw new Error(`Mock API error: ${mockResponse.status} ${errorText}`);
+      }
+
+      generatedCode = await mockResponse.text();
+    } else {
+      console.log("shouldUsePrimaryModel", shouldUsePrimaryModel);
+      const result = await generateText({
+        model: "cerebras/glm-4.6",
+        system: SYSTEM_PROMPT,
+        messages,
+      });
+      generatedCode = result.text;
+    }
 
     return new Response(generatedCode, {
       headers: {
