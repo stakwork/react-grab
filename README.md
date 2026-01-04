@@ -509,6 +509,61 @@ export default function RootLayout({ children }) {
 
 </details>
 
+## Mock Development
+
+React Grab supports mock mode for local development and E2E testing without external API dependencies.
+
+### Enable Mock Mode
+
+Create `.env.local` in `packages/website/`:
+
+```bash
+USE_MOCKS=true
+```
+
+Then start the development server:
+
+```bash
+nr dev
+```
+
+### How Mock Mode Works
+
+When enabled, all external API requests (like Cerebras AI) are routed to local mock endpoints that return pattern-based responses. This enables:
+
+- Local development without API keys
+- E2E testing without external dependencies
+- Faster iteration cycles
+- Consistent test results
+
+Mock endpoints recognize keywords in requests and generate appropriate DOM manipulation code:
+
+- **Text changes**: "change text", "update content"
+- **CSS classes**: "add class", "apply style"
+- **Visibility**: "hide element", "remove"
+- **Colors**: "change color", "set background"
+- **Animations**: "add animation", "fade in"
+
+### Check Mock Status
+
+```bash
+curl http://localhost:3000/api/check-visual-edit
+```
+
+Response:
+```json
+{
+  "healthy": true,
+  "mockMode": true
+}
+```
+
+### Disable Mock Mode
+
+Set `USE_MOCKS=false` in `.env.local` or remove the variable, then restart the server.
+
+For detailed documentation, see [MOCKING.md](MOCKING.md).
+
 ## Extending React Grab
 
 React Grab provides an public customization API. Check out the [type definitions](https://github.com/aidenybai/react-grab/blob/main/packages/react-grab/src/types.ts) to see all available options for extending React Grab.

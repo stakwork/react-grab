@@ -1,3 +1,5 @@
+import { isMockMode } from "@/lib/env";
+
 const IS_HEALTHY = true;
 
 const getCorsHeaders = () => {
@@ -15,8 +17,9 @@ export const OPTIONS = () => {
 
 export const GET = () => {
   const corsHeaders = getCorsHeaders();
+  const mockModeEnabled = isMockMode();
   return Response.json(
-    { healthy: IS_HEALTHY },
+    { healthy: IS_HEALTHY, mockMode: mockModeEnabled },
     { headers: { ...corsHeaders, "Content-Type": "application/json" } },
   );
 };
