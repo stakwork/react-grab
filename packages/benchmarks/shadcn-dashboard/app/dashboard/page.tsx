@@ -7,10 +7,11 @@ import {
   SidebarInset,
   SidebarProvider,
 } from "@/components/ui/sidebar"
-
-import data from "./data.json"
+import { loadTableData } from "@/lib/seed/loader"
 
 export default function Page() {
+  const tableData = loadTableData()
+
   return (
     <SidebarProvider
       style={
@@ -30,7 +31,7 @@ export default function Page() {
               <div className="px-4 lg:px-6">
                 <ChartAreaInteractive />
               </div>
-              <DataTable data={data} />
+              <DataTable data={tableData} />
             </div>
           </div>
         </div>

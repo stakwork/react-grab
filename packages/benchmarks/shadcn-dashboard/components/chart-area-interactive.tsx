@@ -29,10 +29,13 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@/components/ui/toggle-group"
+import { loadChartData } from "@/lib/seed/loader"
 
 export const description = "An interactive area chart"
 
-const chartData = [
+const chartData = loadChartData()
+
+const chartDataFallback = [
   { date: "2024-04-01", desktop: 222, mobile: 150 },
   { date: "2024-04-02", desktop: 97, mobile: 180 },
   { date: "2024-04-03", desktop: 167, mobile: 120 },
@@ -150,7 +153,9 @@ export function ChartAreaInteractive() {
     }
   }, [isMobile])
 
-  const filteredData = chartData.filter((item) => {
+  const dataToUse = chartData.length > 0 ? chartData : chartDataFallback
+
+  const filteredData = dataToUse.filter((item) => {
     const date = new Date(item.date)
     const referenceDate = new Date("2024-06-30")
     let daysToSubtract = 90
